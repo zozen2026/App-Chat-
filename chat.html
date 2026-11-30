@@ -7,307 +7,113 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg-page: #ffffff;
-      --ink-main: #0f172a;
-      --ink-muted: #64748b;
-      --line: #e2e8f0;
-      --accent: #0ea5e9;
-      --accent-dark: #0284c7;
-      --danger: #ef4444;
+      --bg-page: #ffffff; --ink-main: #0f172a; --ink-muted: #64748b;
+      --line: #e2e8f0; --accent: #0ea5e9; --accent-dark: #0284c7; --danger: #ef4444;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-
     body {
-      background:
-        radial-gradient(circle at 10% 0%, rgba(14, 165, 233, 0.09), transparent 45%),
-        radial-gradient(circle at 90% 100%, rgba(56, 189, 248, 0.08), transparent 45%),
-        var(--bg-page);
-      color: var(--ink-main);
-      min-height: 100dvh;
-      display: flex;
-      justify-content: center;
-      padding: 12px;
+      background: radial-gradient(circle at 10% 0%, rgba(14,165,233,.09), transparent 45%),
+                  radial-gradient(circle at 90% 100%, rgba(56,189,248,.08), transparent 45%), var(--bg-page);
+      color: var(--ink-main); min-height: 100dvh; display: flex; justify-content: center; padding: 12px;
     }
-
     .chat-frame {
-      width: 100%;
-      max-width: 540px;
-      height: calc(100dvh - 24px);
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 28px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 24px 55px -12px rgba(15, 23, 42, 0.1);
+      width: 100%; max-width: 540px; height: calc(100dvh - 24px); background: #fff;
+      border: 1px solid var(--line); border-radius: 28px; display: flex; flex-direction: column;
+      overflow: hidden; box-shadow: 0 24px 55px -12px rgba(15,23,42,.1);
     }
-
     .chat-top {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      background: rgba(255,255,255,.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .top-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
+    .top-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .back-btn {
-      background: #f8fafc;
-      color: var(--ink-main);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 7px 11px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-decoration: none;
-      white-space: nowrap;
-      transition: all 0.15s ease;
+      background: #f8fafc; color: var(--ink-main); border: 1px solid var(--line); border-radius: 12px;
+      padding: 7px 11px; font-size: .82rem; font-weight: 700; text-decoration: none; white-space: nowrap;
     }
-    .back-btn:hover {
-      background: #f0f9ff;
-      border-color: #bae6fd;
-      color: var(--accent-dark);
-    }
-
+    .back-btn:hover { background: #f0f9ff; border-color: #bae6fd; color: var(--accent-dark); }
     .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-      font-weight: 900;
-      flex-shrink: 0;
-      box-shadow: 0 8px 18px -6px rgba(2, 132, 199, 0.45);
+      width: 40px; height: 40px; border-radius: 14px; background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 900;
+      flex-shrink: 0; box-shadow: 0 8px 18px -6px rgba(2,132,199,.45);
     }
     .peer-meta { min-width: 0; }
-    .peer-name {
-      font-size: 0.96rem;
-      font-weight: 800;
-      color: var(--ink-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .peer-phone {
-      font-size: 0.75rem;
-      color: var(--ink-muted);
-      font-weight: 600;
-      direction: ltr;
-      text-align: right;
-    }
-    .live-dot {
-      font-size: 0.72rem;
-      color: #16a34a;
-      font-weight: 700;
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .peer-name { font-size: .96rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .peer-phone { font-size: .75rem; color: var(--ink-muted); font-weight: 600; direction: ltr; text-align: right; }
+    .live-dot { font-size: .72rem; color: #16a34a; font-weight: 700; }
     .call-btn {
-      background: #f0f9ff;
-      color: var(--accent-dark);
-      border: 1px solid #bae6fd;
-      border-radius: 12px;
-      padding: 7px 11px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s ease;
+      background: #f0f9ff; color: var(--accent-dark); border: 1px solid #bae6fd; border-radius: 12px;
+      padding: 7px 11px; font-size: .82rem; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
-    .call-btn:hover { background: #e0f2fe; }
-    .call-btn.active {
-      background: #fef2f2;
-      color: var(--danger);
-      border-color: #fecaca;
-    }
-
+    .call-btn.active { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
     .call-bar {
-      display: none;
-      background: #f0f9ff;
-      border-bottom: 1px solid #bae6fd;
-      padding: 8px 14px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #0369a1;
+      display: none; background: #f0f9ff; border-bottom: 1px solid #bae6fd; padding: 8px 14px;
+      align-items: center; justify-content: space-between; gap: 8px; font-size: .82rem; font-weight: 700; color: #0369a1;
     }
     .call-bar.show { display: flex; }
     .call-controls { display: flex; gap: 6px; }
     .btn-mute {
-      background: #ffffff;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      padding: 5px 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
+      background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 9px;
+      padding: 5px 10px; font-size: .78rem; font-weight: 700; cursor: pointer;
     }
     .btn-hangup {
-      background: var(--danger);
-      color: #ffffff;
-      border: none;
-      border-radius: 9px;
-      padding: 5px 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
+      background: var(--danger); color: #fff; border: none; border-radius: 9px;
+      padding: 5px 10px; font-size: .78rem; font-weight: 700; cursor: pointer;
     }
-
     .messages-box {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      background:
-        radial-gradient(circle at 20% 10%, rgba(14, 165, 233, 0.05), transparent 42%),
-        radial-gradient(circle at 80% 90%, rgba(16, 185, 129, 0.04), transparent 42%),
-        #f8fafc;
+      flex: 1; overflow-y: auto; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px;
+      background: radial-gradient(circle at 20% 10%, rgba(14,165,233,.05), transparent 42%),
+                  radial-gradient(circle at 80% 90%, rgba(16,185,129,.04), transparent 42%), #f8fafc;
     }
-
     .empty-state {
-      margin: auto;
-      text-align: center;
-      color: var(--ink-muted);
-      font-size: 0.88rem;
-      background: #ffffff;
-      border: 1px dashed #cbd5e1;
-      border-radius: 18px;
-      padding: 18px 22px;
-      max-width: 300px;
+      margin: auto; text-align: center; color: var(--ink-muted); font-size: .88rem; background: #fff;
+      border: 1px dashed #cbd5e1; border-radius: 18px; padding: 18px 22px; max-width: 300px;
     }
-
-    .msg-group {
-      display: flex;
-      flex-direction: column;
-      max-width: 80%;
-      gap: 3px;
-    }
+    .msg-group { display: flex; flex-direction: column; max-width: 80%; gap: 3px; }
     .msg-group.mine { align-self: flex-start; }
     .msg-group.theirs { align-self: flex-end; }
-
-    .bubble {
-      padding: 10px 14px;
-      border-radius: 18px;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      word-break: break-word;
-    }
+    .bubble { padding: 10px 14px; border-radius: 18px; font-size: .92rem; line-height: 1.5; word-break: break-word; }
     .msg-group.mine .bubble {
-      background: linear-gradient(135deg, #0284c7, #0ea5e9);
-      color: #ffffff;
-      border-bottom-right-radius: 5px;
-      box-shadow: 0 8px 18px -8px rgba(2, 132, 199, 0.55);
+      background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff;
+      border-bottom-right-radius: 5px; box-shadow: 0 8px 18px -8px rgba(2,132,199,.55);
     }
     .msg-group.theirs .bubble {
-      background: #ffffff;
-      color: var(--ink-main);
-      border: 1px solid var(--line);
-      border-bottom-left-radius: 5px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      background: #fff; color: var(--ink-main); border: 1px solid var(--line);
+      border-bottom-left-radius: 5px; box-shadow: 0 4px 12px rgba(15,23,42,.04);
     }
-    .audio-player {
-      width: 220px;
-      max-width: 100%;
-      height: 36px;
-      display: block;
+    .edited-badge { font-size: .68rem; opacity: .8; margin-right: 6px; font-style: italic; }
+    .msg-actions { display: none; gap: 6px; align-items: center; }
+    .msg-group.mine:hover .msg-actions, .msg-group.mine:focus-within .msg-actions { display: flex; }
+    .msg-action-btn {
+      background: #fff; border: 1px solid var(--line); color: var(--ink-muted); border-radius: 8px;
+      padding: 2px 8px; font-size: .7rem; font-weight: 700; cursor: pointer;
     }
-    .msg-time {
-      font-size: 0.7rem;
-      color: #94a3b8;
-      padding: 0 6px;
-    }
+    .msg-action-btn:hover { color: var(--accent-dark); border-color: #bae6fd; background: #f0f9ff; }
+    .msg-action-btn.delete:hover { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+    .audio-player { width: 220px; max-width: 100%; height: 36px; display: block; }
+    .msg-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px; }
+    .msg-time { font-size: .7rem; color: #94a3b8; }
     .msg-group.theirs .msg-time { text-align: left; }
-
     .composer {
-      background: #ffffff;
-      border-top: 1px solid var(--line);
-      padding: 10px 12px;
-      display: flex;
-      gap: 8px;
-      align-items: center;
+      background: #fff; border-top: 1px solid var(--line); padding: 10px 12px;
+      display: flex; gap: 8px; align-items: center;
     }
     .composer-input {
-      flex: 1;
-      min-width: 0;
-      padding: 11px 14px;
-      border-radius: 16px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: var(--ink-main);
-      font-size: 0.92rem;
-      transition: all 0.15s ease;
+      flex: 1; min-width: 0; padding: 11px 14px; border-radius: 16px; border: 1px solid #cbd5e1;
+      background: #f8fafc; color: var(--ink-main); font-size: .92rem;
     }
-    .composer-input:focus {
-      outline: none;
-      background: #ffffff;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.13);
-    }
-
+    .composer-input:focus { outline: none; background: #fff; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(14,165,233,.13); }
     .voice-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 15px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #0f172a;
-      font-size: 1.15rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: all 0.15s ease;
+      width: 44px; height: 44px; border-radius: 15px; border: 1px solid #cbd5e1; background: #f8fafc;
+      color: #0f172a; font-size: 1.15rem; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .voice-btn:hover {
-      background: #f0f9ff;
-      border-color: #7dd3fc;
-    }
-    .voice-btn.recording {
-      background: var(--danger);
-      border-color: var(--danger);
-      color: #ffffff;
-      animation: pulseRec 1s infinite;
-    }
-    @keyframes pulseRec {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.07); }
-    }
-
+    .voice-btn.recording { background: var(--danger); border-color: var(--danger); color: #fff; animation: pulseRec 1s infinite; }
+    @keyframes pulseRec { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
     .send-btn {
-      background: linear-gradient(135deg, #0284c7, #0ea5e9);
-      color: #ffffff;
-      border: none;
-      border-radius: 16px;
-      padding: 11px 15px;
-      font-size: 0.88rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 8px 18px -8px rgba(2, 132, 199, 0.55);
+      background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; border: none; border-radius: 16px;
+      padding: 11px 15px; font-size: .88rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+      box-shadow: 0 8px 18px -8px rgba(2,132,199,.55);
     }
-    .send-btn:active { transform: scale(0.97); }
+    .send-btn:active { transform: scale(.97); }
   </style>
 </head>
 <body>
@@ -322,9 +128,7 @@
           <div class="live-dot" id="liveStateText">● متصل لحظياً</div>
         </div>
       </div>
-      <div class="top-actions">
-        <button type="button" class="call-btn" id="voiceCallBtn" onclick="toggleVoiceCall()">📞 صوتي</button>
-      </div>
+      <button type="button" class="call-btn" id="voiceCallBtn" onclick="toggleVoiceCall()">📞 صوتي</button>
     </header>
 
     <div class="call-bar" id="callBar">
@@ -352,9 +156,7 @@
     const SUPABASE_URL = 'https://lzvtnfdgynwczrkwlwhf.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dnRuZmRneW53Y3pya3dsd2hmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxNDIxMTEsImV4cCI6MjEwNDcxODExMX0.w2hNlJ4SszyMBkUVjr1qiWNTTPxHMHkM9YOFtVP-pVI';
     const sb = window.supabase
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-          realtime: { params: { eventsPerSecond: 20 } }
-        })
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { realtime: { params: { eventsPerSecond: 20 } } })
       : null;
 
     const params = new URLSearchParams(window.location.search);
@@ -362,121 +164,205 @@
     const peerNameParam = (params.get('name') || '').trim();
     const currentUser = JSON.parse(localStorage.getItem('appchat_session') || 'null');
 
-    const messagesBox = document.getElementById('messagesBox');
-    const emptyStateEl = document.getElementById('emptyState');
-    const msgInput = document.getElementById('msgInput');
-    const voiceRecordBtn = document.getElementById('voiceRecordBtn');
-    const callBar = document.getElementById('callBar');
-    const callStatusText = document.getElementById('callStatusText');
-    const voiceCallBtn = document.getElementById('voiceCallBtn');
-    const liveStateText = document.getElementById('liveStateText');
-    const remoteAudio = document.getElementById('remoteAudio');
+    const $ = (id) => document.getElementById(id);
+    const messagesBox = $('messagesBox');
+    const msgInput = $('msgInput');
+    const voiceRecordBtn = $('voiceRecordBtn');
+    const callBar = $('callBar');
+    const callStatusText = $('callStatusText');
+    const voiceCallBtn = $('voiceCallBtn');
+    const liveStateText = $('liveStateText');
+    const remoteAudio = $('remoteAudio');
 
-    const renderedMids = new Set();
+    const renderedMids = new Map();
     const VOICE_PREFIX = '[VOICE]:';
 
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let isRecording = false;
-    let isProcessingVoiceStop = false;
+    let mediaRecorder = null, audioChunks = [], isRecording = false, isProcessingVoiceStop = false;
+    let dmChannel = null, dmSubscribed = false, callChannel = null, callSubscribed = false;
+    let isRealtimeInitialized = false, peerConn = null, localStream = null, isMuted = false;
 
-    let dmChannel = null;
-    let dmSubscribed = false;
-    let callChannel = null;
-    let callSubscribed = false;
-    let isRealtimeInitialized = false;
-    let peerConn = null;
-    let localStream = null;
-    let isMuted = false;
-    let syncTimer = null;
+    const getPairKey = () => [String(currentUser?.phone || ''), String(peerPhone || '')].sort().join('_');
+    const formatClock = (iso) => (iso ? new Date(iso) : new Date()).toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+    const betweenUs = (a, b) =>
+      (a === currentUser?.phone && b === peerPhone) || (a === peerPhone && b === currentUser?.phone);
 
-    function getPairKey() {
-      return [String(currentUser?.phone || ''), String(peerPhone || '')].sort().join('_');
-    }
-
-    function formatClock(iso) {
-      const d = iso ? new Date(iso) : new Date();
-      return d.toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
-    }
-
-    function removeEmptyState() {
-      const currentEmpty = document.getElementById('emptyState');
-      if (currentEmpty) currentEmpty.remove();
-      else if (emptyStateEl && emptyStateEl.parentNode) emptyStateEl.remove();
+    function syncEmptyState() {
+      const emptyEl = $('emptyState');
+      const hasMsgs = messagesBox.querySelectorAll('.msg-group').length > 0;
+      if (hasMsgs && emptyEl) emptyEl.remove();
+      if (!hasMsgs && !emptyEl) {
+        const div = document.createElement('div');
+        div.className = 'empty-state';
+        div.id = 'emptyState';
+        div.textContent = 'ابدأ المحادثة الآن بإرسال رسالة نصية أو صوتية ✨';
+        messagesBox.appendChild(div);
+      }
     }
 
     function extractMidAndClean(rawBody) {
       const str = String(rawBody || '');
       const match = str.match(/^\s*\[MID:([^\]]+)\]:?\s*/i);
       const mid = match ? match[1].trim() : null;
-      const cleanBody = match ? str.slice(match[0].length) : str;
-      return { mid, cleanBody };
+      const bodyWithoutMid = match ? str.slice(match[0].length) : str;
+      const isEdited = bodyWithoutMid.endsWith(' [EDITED]');
+      const cleanBody = isEdited ? bodyWithoutMid.slice(0, -' [EDITED]'.length) : bodyWithoutMid;
+      return { mid, cleanBody, isEdited };
+    }
+
+    function renderBubbleContent(bubbleEl, cleanBody, isEdited) {
+      bubbleEl.innerHTML = '';
+      if (cleanBody.startsWith(VOICE_PREFIX)) {
+        const audioEl = document.createElement('audio');
+        audioEl.className = 'audio-player';
+        audioEl.controls = true;
+        audioEl.preload = 'metadata';
+        audioEl.src = cleanBody.slice(VOICE_PREFIX.length);
+        bubbleEl.appendChild(audioEl);
+      } else {
+        bubbleEl.textContent = cleanBody;
+      }
+      if (isEdited) {
+        const badge = document.createElement('span');
+        badge.className = 'edited-badge';
+        badge.textContent = '(معدّلة)';
+        bubbleEl.appendChild(badge);
+      }
     }
 
     function appendBubble(msg) {
       if (!msg || typeof msg.body !== 'string') return;
-      const { mid, cleanBody } = extractMidAndClean(msg.body);
+      const { mid, cleanBody, isEdited } = extractMidAndClean(msg.body);
       const dedupKey = mid || (msg.id ? `id_${msg.id}` : `raw_${msg.sender_phone}_${cleanBody}`);
 
-      if (renderedMids.has(dedupKey)) return;
-      renderedMids.add(dedupKey);
-      removeEmptyState();
+      if (renderedMids.has(dedupKey)) {
+        const entry = renderedMids.get(dedupKey);
+        if (msg.id && !entry.dbId) entry.dbId = msg.id;
+        renderBubbleContent(entry.bubbleEl, cleanBody, isEdited);
+        entry.cleanBody = cleanBody;
+        return;
+      }
 
-      const mine = currentUser && msg.sender_phone === currentUser.phone;
+      const mine = Boolean(currentUser && msg.sender_phone === currentUser.phone);
       const group = document.createElement('div');
       group.className = `msg-group ${mine ? 'mine' : 'theirs'}`;
 
       const bubble = document.createElement('div');
       bubble.className = 'bubble';
+      renderBubbleContent(bubble, cleanBody, isEdited);
 
-      if (cleanBody.startsWith(VOICE_PREFIX)) {
-        const audioSrc = cleanBody.slice(VOICE_PREFIX.length);
-        const audioEl = document.createElement('audio');
-        audioEl.className = 'audio-player';
-        audioEl.controls = true;
-        audioEl.preload = 'metadata';
-        audioEl.src = audioSrc;
-        bubble.appendChild(audioEl);
-      } else {
-        bubble.textContent = cleanBody;
-      }
+      const footer = document.createElement('div');
+      footer.className = 'msg-footer';
 
       const time = document.createElement('div');
       time.className = 'msg-time';
       time.textContent = formatClock(msg.created_at);
+      footer.appendChild(time);
 
-      group.append(bubble, time);
+      if (mine) {
+        const actions = document.createElement('div');
+        actions.className = 'msg-actions';
+
+        if (!cleanBody.startsWith(VOICE_PREFIX)) {
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'msg-action-btn';
+          editBtn.textContent = 'تعديل';
+          editBtn.onclick = () => editMyMessage(dedupKey);
+          actions.appendChild(editBtn);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'msg-action-btn delete';
+        delBtn.textContent = 'حذف';
+        delBtn.onclick = () => deleteMyMessage(dedupKey);
+        actions.appendChild(delBtn);
+        footer.appendChild(actions);
+      }
+
+      group.append(bubble, footer);
       messagesBox.appendChild(group);
       messagesBox.scrollTop = messagesBox.scrollHeight;
+      syncEmptyState();
+
+      renderedMids.set(dedupKey, {
+        groupEl: group, bubbleEl: bubble, dbId: msg.id || null, mid: mid || null,
+        cleanBody, createdAt: msg.created_at || new Date().toISOString()
+      });
+    }
+
+    function removeBubbleByKey(dedupKey) {
+      const entry = dedupKey && renderedMids.get(dedupKey);
+      if (!entry) return;
+      entry.groupEl?.remove();
+      renderedMids.delete(dedupKey);
+      syncEmptyState();
+    }
+
+    function buildRowFilter(query, entry) {
+      if (entry.dbId) return query.eq('id', entry.dbId);
+      if (entry.mid) return query.eq('sender_phone', currentUser.phone).like('body', `[MID:${entry.mid}]:%`);
+      return query.eq('sender_phone', currentUser.phone).eq('receiver_phone', peerPhone).eq('created_at', entry.createdAt);
+    }
+
+    async function editMyMessage(dedupKey) {
+      const entry = renderedMids.get(dedupKey);
+      if (!entry || entry.cleanBody.startsWith(VOICE_PREFIX) || !currentUser) return;
+      const updatedText = prompt('تعديل الرسالة:', entry.cleanBody);
+      if (updatedText === null) return;
+      const trimmed = updatedText.trim();
+      if (!trimmed || trimmed === entry.cleanBody) return;
+
+      const newEncodedBody = `${entry.mid ? `[MID:${entry.mid}]:` : ''}${trimmed} [EDITED]`;
+      renderBubbleContent(entry.bubbleEl, trimmed, true);
+      entry.cleanBody = trimmed;
+
+      await sendBroadcastEvent(dmChannel, dmSubscribed, 'msg_edit', {
+        dedupKey, mid: entry.mid, dbId: entry.dbId,
+        sender_phone: currentUser.phone, receiver_phone: peerPhone, body: newEncodedBody
+      });
+
+      if (sb) {
+        const { error } = await buildRowFilter(sb.from('app_chat_messages').update({ body: newEncodedBody }), entry);
+        if (error) console.warn('Supabase update error:', error.message);
+      }
+    }
+
+    async function deleteMyMessage(dedupKey) {
+      const entry = renderedMids.get(dedupKey);
+      if (!entry || !currentUser || !confirm('هل تريد حذف هذه الرسالة نهائياً من المحادثة والخادم؟')) return;
+
+      removeBubbleByKey(dedupKey);
+      await sendBroadcastEvent(dmChannel, dmSubscribed, 'msg_delete', {
+        dedupKey, mid: entry.mid, dbId: entry.dbId,
+        sender_phone: currentUser.phone, receiver_phone: peerPhone
+      });
+
+      if (sb) {
+        const { error } = await buildRowFilter(sb.from('app_chat_messages').delete(), entry);
+        if (error) alert('تعذر الحذف من الخادم: ' + error.message);
+      }
     }
 
     async function initHeader() {
-      if (!peerPhone) {
-        document.getElementById('peerTitle').textContent = 'لم يتم تحديد رقم';
-        return;
-      }
+      if (!peerPhone) return ($('peerTitle').textContent = 'لم يتم تحديد رقم');
       let displayName = peerNameParam || peerPhone;
       if (sb && !peerNameParam) {
         const { data } = await sb.from('app_chat_users').select('username').eq('phone', peerPhone).maybeSingle();
-        if (data && data.username) displayName = data.username;
+        if (data?.username) displayName = data.username;
       }
-      document.getElementById('peerTitle').textContent = displayName;
-      document.getElementById('peerPhoneSub').textContent = peerPhone;
-      document.getElementById('peerAvatar').textContent = displayName.trim().charAt(0).toUpperCase() || '💬';
+      $('peerTitle').textContent = displayName;
+      $('peerPhoneSub').textContent = peerPhone;
+      $('peerAvatar').textContent = displayName.trim().charAt(0).toUpperCase() || '💬';
       document.title = `App Chat - ${displayName}`;
     }
 
     async function fetchPairMessages() {
       if (!sb || !currentUser || !peerPhone) return;
-      const { data, error } = await sb
-        .from('app_chat_messages')
-        .select('*')
+      const { data, error } = await sb.from('app_chat_messages').select('*')
         .or(`and(sender_phone.eq.${currentUser.phone},receiver_phone.eq.${peerPhone}),and(sender_phone.eq.${peerPhone},receiver_phone.eq.${currentUser.phone})`)
         .order('created_at', { ascending: true });
-
-      if (!error && Array.isArray(data)) {
-        data.forEach(appendBubble);
-      }
+      if (!error && Array.isArray(data)) data.forEach(appendBubble);
     }
 
     async function sendBroadcastEvent(channel, isReady, eventName, payload) {
@@ -487,10 +373,7 @@
           const iv = setInterval(() => {
             tries += 1;
             const readyNow = channel === dmChannel ? dmSubscribed : callSubscribed;
-            if (readyNow || tries > 20) {
-              clearInterval(iv);
-              resolve();
-            }
+            if (readyNow || tries > 20) { clearInterval(iv); resolve(); }
           }, 60);
         });
       }
@@ -498,33 +381,23 @@
     }
 
     async function persistMessageBody(plainBody) {
-      if (!currentUser) {
-        alert('يرجى تسجيل الدخول أولاً من الصفحة الرئيسية.');
-        return;
-      }
+      if (!currentUser) return alert('يرجى تسجيل الدخول أولاً من الصفحة الرئيسية.');
       if (!peerPhone || !sb) return;
 
       const mid = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
       const encodedBody = `[MID:${mid}]:${plainBody}`;
-      const createdAt = new Date().toISOString();
-
       const liveMsg = {
-        sender_phone: currentUser.phone,
-        receiver_phone: peerPhone,
-        body: encodedBody,
-        created_at: createdAt
+        sender_phone: currentUser.phone, receiver_phone: peerPhone,
+        body: encodedBody, created_at: new Date().toISOString()
       };
 
       appendBubble(liveMsg);
       await sendBroadcastEvent(dmChannel, dmSubscribed, 'new_msg', liveMsg);
 
-      await sb
-        .from('app_chat_messages')
-        .insert({
-          sender_phone: currentUser.phone,
-          receiver_phone: peerPhone,
-          body: encodedBody
-        });
+      const { data } = await sb.from('app_chat_messages')
+        .insert({ sender_phone: currentUser.phone, receiver_phone: peerPhone, body: encodedBody })
+        .select('id').maybeSingle();
+      if (data?.id && renderedMids.has(mid)) renderedMids.get(mid).dbId = data.id;
     }
 
     async function sendMessage(e) {
@@ -536,14 +409,8 @@
     }
 
     async function toggleVoiceRecording() {
-      if (!currentUser) {
-        alert('يرجى تسجيل الدخول أولاً من الصفحة الرئيسية.');
-        return;
-      }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        alert('المتصفح لا يدعم التسجيل الصوتي.');
-        return;
-      }
+      if (!currentUser) return alert('يرجى تسجيل الدخول أولاً من الصفحة الرئيسية.');
+      if (!navigator.mediaDevices?.getUserMedia) return alert('المتصفح لا يدعم التسجيل الصوتي.');
 
       if (!isRecording) {
         if (isProcessingVoiceStop) return;
@@ -551,16 +418,11 @@
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           audioChunks = [];
           const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-            ? 'audio/webm;codecs=opus'
-            : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
+            ? 'audio/webm;codecs=opus' : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
           mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-
-          mediaRecorder.ondataavailable = (ev) => {
-            if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
-          };
-
+          mediaRecorder.ondataavailable = (ev) => { if (ev.data?.size > 0) audioChunks.push(ev.data); };
           mediaRecorder.onstop = async () => {
-            stream.getTracks().forEach(t => t.stop());
+            stream.getTracks().forEach((t) => t.stop());
             if (isProcessingVoiceStop) return;
             isProcessingVoiceStop = true;
             try {
@@ -572,79 +434,56 @@
                 reader.onloadend = () => resolve(typeof reader.result === 'string' ? reader.result : '');
                 reader.readAsDataURL(blob);
               });
-              if (base64Audio) {
-                await persistMessageBody(VOICE_PREFIX + base64Audio);
-              }
-            } finally {
-              isProcessingVoiceStop = false;
-            }
+              if (base64Audio) await persistMessageBody(VOICE_PREFIX + base64Audio);
+            } finally { isProcessingVoiceStop = false; }
           };
-
           mediaRecorder.start();
           isRecording = true;
           voiceRecordBtn.classList.add('recording');
           voiceRecordBtn.textContent = '⏹️';
-        } catch (err) {
-          alert('تعذر الوصول إلى الميكروفون. يرجى السماح بالصلاحية.');
-        }
+        } catch { alert('تعذر الوصول إلى الميكروفون. يرجى السماح بالصلاحية.'); }
       } else {
         isRecording = false;
         voiceRecordBtn.classList.remove('recording');
         voiceRecordBtn.textContent = '🎙️';
-        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-          mediaRecorder.stop();
-        }
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
       }
     }
 
     function createPeerConnection() {
-      const pc = new RTCPeerConnection({
-        iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
-      });
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
       pc.onicecandidate = (ev) => {
         if (ev.candidate) {
           sendBroadcastEvent(callChannel, callSubscribed, 'webrtc_ice', {
-            from: currentUser.phone,
-            to: peerPhone,
-            candidate: ev.candidate
+            from: currentUser.phone, to: peerPhone, candidate: ev.candidate
           });
         }
       };
       pc.ontrack = (ev) => {
-        if (ev.streams && ev.streams[0]) {
-          remoteAudio.srcObject = ev.streams[0];
-          remoteAudio.play().catch(() => {});
-        }
+        if (ev.streams?.[0]) { remoteAudio.srcObject = ev.streams[0]; remoteAudio.play().catch(() => {}); }
       };
       return pc;
     }
 
-    async function toggleVoiceCall() {
-      if (peerConn) {
-        hangupVoiceCall();
-        return;
-      }
-      if (!currentUser || !peerPhone || !callChannel) return;
+    function setCallUi(active, statusText) {
+      callBar.classList.toggle('show', active);
+      if (statusText) callStatusText.textContent = statusText;
+      voiceCallBtn.classList.toggle('active', active);
+      voiceCallBtn.textContent = active ? '📵 إنهاء' : '📞 صوتي';
+    }
 
+    async function toggleVoiceCall() {
+      if (peerConn) return hangupVoiceCall();
+      if (!currentUser || !peerPhone || !callChannel) return;
       try {
         localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         peerConn = createPeerConnection();
-        localStream.getTracks().forEach(track => peerConn.addTrack(track, localStream));
-
+        localStream.getTracks().forEach((track) => peerConn.addTrack(track, localStream));
         const offer = await peerConn.createOffer();
         await peerConn.setLocalDescription(offer);
-
-        callBar.classList.add('show');
-        callStatusText.textContent = '📞 جارٍ الاتصال صوتياً...';
-        voiceCallBtn.classList.add('active');
-        voiceCallBtn.textContent = '📵 إنهاء';
-
-        await sendBroadcastEvent(callChannel, callSubscribed, 'webrtc_offer', {
-          from: currentUser.phone,
-          to: peerPhone,
-          offer
-        });
-      } catch (err) {
+        setCallUi(true, '📞 جارٍ الاتصال صوتياً...');
+        await sendBroadcastEvent(callChannel, callSubscribed, 'webrtc_offer', { from: currentUser.phone, to: peerPhone, offer });
+      } catch {
         alert('تعذر بدء المكالمة الصوتية.');
         hangupVoiceCall();
       }
@@ -653,25 +492,20 @@
     function toggleMute() {
       if (!localStream) return;
       isMuted = !isMuted;
-      localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
-      document.getElementById('muteBtn').textContent = isMuted ? '🔊 إلغاء الكتم' : '🔇 كتم';
+      localStream.getAudioTracks().forEach((t) => { t.enabled = !isMuted; });
+      $('muteBtn').textContent = isMuted ? '🔊 إلغاء الكتم' : '🔇 كتم';
     }
 
     function hangupVoiceCall(notifyPeer = true) {
       if (notifyPeer && currentUser && peerPhone) {
-        sendBroadcastEvent(callChannel, callSubscribed, 'webrtc_hangup', {
-          from: currentUser.phone,
-          to: peerPhone
-        });
+        sendBroadcastEvent(callChannel, callSubscribed, 'webrtc_hangup', { from: currentUser.phone, to: peerPhone });
       }
-      if (peerConn) { peerConn.close(); peerConn = null; }
-      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      peerConn?.close(); peerConn = null;
+      localStream?.getTracks().forEach((t) => t.stop()); localStream = null;
       remoteAudio.srcObject = null;
       isMuted = false;
-      document.getElementById('muteBtn').textContent = '🔇 كتم';
-      callBar.classList.remove('show');
-      voiceCallBtn.classList.remove('active');
-      voiceCallBtn.textContent = '📞 صوتي';
+      $('muteBtn').textContent = '🔇 كتم';
+      setCallUi(false);
     }
 
     function subscribeRealtime() {
@@ -679,84 +513,77 @@
       isRealtimeInitialized = true;
       const pairKey = getPairKey();
 
-      dmChannel = sb.channel(`dm_live_${pairKey}`, {
-        config: { broadcast: { ack: false } }
-      })
+      dmChannel = sb.channel(`dm_live_${pairKey}`, { config: { broadcast: { ack: false } } })
         .on('broadcast', { event: 'new_msg' }, ({ payload }) => {
-          if (!payload) return;
-          const betweenUs =
-            (payload.sender_phone === currentUser.phone && payload.receiver_phone === peerPhone) ||
-            (payload.sender_phone === peerPhone && payload.receiver_phone === currentUser.phone);
-          if (betweenUs && payload.sender_phone !== currentUser.phone) {
+          if (payload && betweenUs(payload.sender_phone, payload.receiver_phone) && payload.sender_phone !== currentUser.phone) {
             appendBubble(payload);
           }
         })
-        .on(
-          'postgres_changes',
-          { event: 'INSERT', schema: 'public', table: 'app_chat_messages' },
-          ({ new: row }) => {
-            if (!row) return;
-            const betweenUs =
-              (row.sender_phone === currentUser.phone && row.receiver_phone === peerPhone) ||
-              (row.sender_phone === peerPhone && row.receiver_phone === currentUser.phone);
-            if (betweenUs) appendBubble(row);
+        .on('broadcast', { event: 'msg_edit' }, ({ payload }) => {
+          const targetKey = payload?.mid || payload?.dedupKey;
+          const entry = targetKey && renderedMids.get(targetKey);
+          if (entry) {
+            const { cleanBody, isEdited } = extractMidAndClean(payload.body);
+            renderBubbleContent(entry.bubbleEl, cleanBody, isEdited);
+            entry.cleanBody = cleanBody;
           }
-        )
+        })
+        .on('broadcast', { event: 'msg_delete' }, ({ payload }) => {
+          const targetKey = payload?.mid || payload?.dedupKey;
+          if (targetKey) removeBubbleByKey(targetKey);
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'app_chat_messages' }, ({ new: row }) => {
+          if (row && betweenUs(row.sender_phone, row.receiver_phone)) appendBubble(row);
+        })
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'app_chat_messages' }, ({ new: row }) => {
+          if (!row) return;
+          const { mid, cleanBody, isEdited } = extractMidAndClean(row.body);
+          const entry = renderedMids.get(mid || (row.id ? `id_${row.id}` : null));
+          if (entry) { renderBubbleContent(entry.bubbleEl, cleanBody, isEdited); entry.cleanBody = cleanBody; }
+        })
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'app_chat_messages' }, ({ old: row }) => {
+          if (!row) return;
+          const { mid } = extractMidAndClean(row.body || '');
+          const key = mid || (row.id ? `id_${row.id}` : null);
+          if (key && renderedMids.has(key)) removeBubbleByKey(key);
+        })
         .subscribe((status) => {
           dmSubscribed = status === 'SUBSCRIBED';
           liveStateText.textContent = dmSubscribed ? '● متصل لحظياً' : '○ جارٍ الربط...';
         });
 
-      callChannel = sb.channel(`voice_call_${pairKey}`, {
-        config: { broadcast: { ack: false } }
-      })
+      callChannel = sb.channel(`voice_call_${pairKey}`, { config: { broadcast: { ack: false } } })
         .on('broadcast', { event: 'webrtc_offer' }, async ({ payload }) => {
           if (!payload || payload.to !== currentUser.phone) return;
-          const accept = confirm(`مكالمة صوتية واردة من ${peerPhone}. هل تريد الرد؟`);
-          if (!accept) return;
+          if (!confirm(`مكالمة صوتية واردة من ${peerPhone}. هل تريد الرد؟`)) return;
           try {
             localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
             peerConn = createPeerConnection();
-            localStream.getTracks().forEach(track => peerConn.addTrack(track, localStream));
+            localStream.getTracks().forEach((track) => peerConn.addTrack(track, localStream));
             await peerConn.setRemoteDescription(new RTCSessionDescription(payload.offer));
             const answer = await peerConn.createAnswer();
             await peerConn.setLocalDescription(answer);
-
-            callBar.classList.add('show');
-            callStatusText.textContent = '🎧 متصل صوتياً الآن';
-            voiceCallBtn.classList.add('active');
-            voiceCallBtn.textContent = '📵 إنهاء';
-
-            await sendBroadcastEvent(callChannel, callSubscribed, 'webrtc_answer', {
-              from: currentUser.phone,
-              to: payload.from,
-              answer
-            });
-          } catch (e) {
-            hangupVoiceCall();
-          }
+            setCallUi(true, '🎧 متصل صوتياً الآن');
+            await sendBroadcastEvent(callChannel, callSubscribed, 'webrtc_answer', { from: currentUser.phone, to: payload.from, answer });
+          } catch { hangupVoiceCall(); }
         })
         .on('broadcast', { event: 'webrtc_answer' }, async ({ payload }) => {
-          if (!payload || payload.to !== currentUser.phone || !peerConn) return;
-          await peerConn.setRemoteDescription(new RTCSessionDescription(payload.answer));
-          callStatusText.textContent = '🎧 متصل صوتياً الآن';
-        })
-        .on('broadcast', { event: 'webrtc_ice' }, async ({ payload }) => {
-          if (!payload || payload.to !== currentUser.phone || !peerConn || !payload.candidate) return;
-          try { await peerConn.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch (e) {}
-        })
-        .on('broadcast', { event: 'webrtc_hangup' }, ({ payload }) => {
-          if (payload && payload.to === currentUser.phone) {
-            hangupVoiceCall(false);
+          if (payload?.to === currentUser.phone && peerConn) {
+            await peerConn.setRemoteDescription(new RTCSessionDescription(payload.answer));
+            callStatusText.textContent = '🎧 متصل صوتياً الآن';
           }
         })
-        .subscribe((status) => {
-          callSubscribed = status === 'SUBSCRIBED';
-        });
+        .on('broadcast', { event: 'webrtc_ice' }, async ({ payload }) => {
+          if (payload?.to === currentUser.phone && peerConn && payload.candidate) {
+            try { await peerConn.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch {}
+          }
+        })
+        .on('broadcast', { event: 'webrtc_hangup' }, ({ payload }) => {
+          if (payload?.to === currentUser.phone) hangupVoiceCall(false);
+        })
+        .subscribe((status) => { callSubscribed = status === 'SUBSCRIBED'; });
 
-      syncTimer = setInterval(() => {
-        fetchPairMessages();
-      }, 2500);
+      setInterval(fetchPairMessages, 2500);
     }
 
     initHeader();
